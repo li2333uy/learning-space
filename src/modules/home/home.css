@@ -11,7 +11,3 @@
 .sky-beams span { position: absolute; top: -16%; width: 13vw; height: 130%; background: linear-gradient(180deg, rgba(255,249,214,.34), rgba(197,226,255,.03) 76%, transparent); filter: blur(18px); transform: rotate(18deg); animation: beam-breathe 9s ease-in-out infinite alternate; }
 .sky-beams span:first-child { left: 28%; }.sky-beams span:last-child { left: 67%; width: 9vw; animation-delay: -3s; transform: rotate(24deg); }
 @keyframes beam-breathe { to { opacity: .45; transform: rotate(18deg) translateX(3vw) scaleX(1.2); } }
-.petal-layer { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-.petal { position: absolute; top: -8%; width: 8px; height: 13px; border-radius: 75% 25% 75% 25%; background: rgba(255,221,190,.68); filter: blur(.2px); animation: petal-fall 16s linear infinite; }
-.petal-0 { left: 14%; animation-delay: -3s; animation-duration: 19s; }.petal-1 { left: 31%; animation-delay: -10s; animation-duration: 15s; }.petal-2 { left: 48%; animation-delay: -6s; animation-duration: 22s; }.petal-3 { left: 61%; animation-delay: -14s; animation-duration: 17s; }.petal-4 { left: 74%; animation-delay: -2s; animation-duration: 20s; }.petal-5 { left: 83%; animation-delay: -8s; animation-duration: 18s; }.petal-6 { left: 92%; animation-delay: -12s; animation-duration: 24s; }
-@keyframes petal-fall { 0% { opacity: 0; transform: translate3d(0, -4vh, 0) rotate(0); } 12% { opacity: .75; } 50% { transform: translate3d(5vw, 52vh, 0) rotate(180deg); } 100% { opacity: 0; transform: translate3d(-4vw, 112vh, 0) rotate(360deg); } }
