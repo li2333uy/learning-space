@@ -1,0 +1,3 @@
+import { Link, useParams } from 'react-router-dom'
+import { subjects } from './subjects'
+export function SubjectPage() { const { subject } = useParams(); const current = subjects.find((item) => item.id === subject); if (!current) return <section><h1 className="text-3xl font-bold">学科不存在</h1><Link to="/study">返回学科列表</Link></section>; return <section className="rounded-3xl border border-white/10 bg-white/5 p-10"><div className={`mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${current.color} text-2xl font-bold text-slate-950`}>{current.icon}</div><h1 className="text-4xl font-bold">{current.name}</h1><p className="mt-5 text-xl text-slate-400">内容建设中</p><Link to="/study" className="mt-8 inline-block text-cyan-300">← 返回学科列表</Link></section> }

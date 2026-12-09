@@ -1,0 +1,2 @@
+import { Link } from 'react-router-dom'
+export function HomePage() { return <section className="rounded-3xl border border-cyan-400/20 bg-gradient-to-br from-cyan-400/15 via-slate-900 to-violet-500/15 p-12"><p className="mb-4 text-sm uppercase tracking-[0.3em] text-cyan-300">3D learning portal</p><h1 className="text-5xl font-bold leading-tight">个性化交互学习空间</h1><p className="mt-5 max-w-xl text-lg text-slate-300">从学科探索、AI陪读到专注训练，构建属于你的沉浸式学习入口。</p><Link to="/study" className="mt-8 inline-block rounded-full bg-cyan-300 px-6 py-3 font-semibold text-slate-950">开始探索</Link></section> }

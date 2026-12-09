@@ -1,0 +1,2 @@
+type ModulePageProps = { title: string; description: string }
+export function ModulePage({ title, description }: ModulePageProps) { return <section className="rounded-3xl border border-white/10 bg-white/5 p-10 shadow-2xl"><p className="mb-3 text-sm uppercase tracking-[0.3em] text-cyan-300">learning-space</p><h1 className="text-4xl font-bold">{title}</h1><p className="mt-4 text-slate-400">{description}</p></section> }
