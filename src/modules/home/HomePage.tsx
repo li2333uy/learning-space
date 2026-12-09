@@ -2,65 +2,57 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { useNavigate } from 'react-router-dom'
 import './home.css'
 
-const IMAGE_WIDTH = 2048
-const IMAGE_HEIGHT = 1100
-
+const IMAGE_WIDTH = 3840
+const IMAGE_HEIGHT = 1222
 type ModuleKey = 'reader' | 'knowledge' | 'dashboard' | 'focus' | 'study'
-type ImagePoint = { x: number; y: number }
-type ScreenPoint = ImagePoint
-type Hotspot = { key: ModuleKey; name: string; route: string; description: string; imagePoint: ImagePoint; tone: string }
+type Station = { key: ModuleKey; name: string; route: string; description: string; imagePoint: { x: number; y: number }; tone: string }
+type Viewport = { width: number; height: number; scale: number; worldWidth: number; maxOffset: number }
 
-const hotspots: Hotspot[] = [
-  { key: 'knowledge', name: '讲道坛', route: '/knowledge', description: '沉淀课内知识，随时温故知新。', imagePoint: { x: 1100, y: 165 }, tone: '#ffdf9b' },
-  { key: 'reader', name: '藏书阁', route: '/reader', description: '让 AI 陪你读懂每一页书。', imagePoint: { x: 330, y: 355 }, tone: '#9fe5ff' },
-  { key: 'dashboard', name: '观星台', route: '/dashboard', description: '在一处看见你的学习全景。', imagePoint: { x: 1705, y: 125 }, tone: '#dfb8ff' },
-  { key: 'study', name: '六艺坊', route: '/study', description: '从六门学科开始自己的修行。', imagePoint: { x: 520, y: 540 }, tone: '#c5f1a5' },
-  { key: 'focus', name: '静室', route: '/focus', description: '用番茄钟守住一段专注时光。', imagePoint: { x: 1750, y: 660 }, tone: '#ffb08d' },
+const stations: Station[] = [
+  { key: 'reader', name: '藏书阁', route: '/reader', description: '让 AI 陪你读懂每一页书。', imagePoint: { x: 365, y: 560 }, tone: '#9fe5ff' },
+  { key: 'knowledge', name: '讲道坛', route: '/knowledge', description: '沉淀课内知识，随时温故知新。', imagePoint: { x: 1075, y: 430 }, tone: '#ffdf9b' },
+  { key: 'dashboard', name: '观星台', route: '/dashboard', description: '在一处看见你的学习全景。', imagePoint: { x: 2035, y: 520 }, tone: '#dfb8ff' },
+  { key: 'focus', name: '静室', route: '/focus', description: '用番茄钟守住一段专注时光。', imagePoint: { x: 2670, y: 700 }, tone: '#ffb08d' },
+  { key: 'study', name: '六艺坊', route: '/study', description: '从六门学科开始自己的修行。', imagePoint: { x: 3340, y: 880 }, tone: '#c5f1a5' },
 ]
 
 function FireflyCanvas() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
-    const canvas = canvasRef.current; const context = canvas?.getContext('2d')
-    if (!canvas || !context) return
-    const particles = Array.from({ length: 46 }, (_, index) => ({ x: Math.random(), y: Math.random(), speed: 0.00008 + Math.random() * 0.00016, drift: (Math.random() - 0.5) * 0.00018, size: 1 + Math.random() * 2.4, phase: index * 1.7, alpha: 0.35 + Math.random() * 0.55 }))
-    let frame = 0
-    const resize = () => { const ratio = Math.min(window.devicePixelRatio || 1, 2); canvas.width = window.innerWidth * ratio; canvas.height = window.innerHeight * ratio; canvas.style.width = `${window.innerWidth}px`; canvas.style.height = `${window.innerHeight}px`; context.setTransform(ratio, 0, 0, ratio, 0, 0) }
-    const draw = (time: number) => { context.clearRect(0, 0, window.innerWidth, window.innerHeight); particles.forEach((particle) => { particle.y -= particle.speed * 16; particle.x += Math.sin(time * 0.00035 + particle.phase) * particle.drift; if (particle.y < -0.04) particle.y = 1.04; if (particle.x < -0.04) particle.x = 1.04; if (particle.x > 1.04) particle.x = -0.04; const pulse = 0.65 + Math.sin(time * 0.002 + particle.phase) * 0.35; const x = particle.x * window.innerWidth; const y = particle.y * window.innerHeight; const glow = context.createRadialGradient(x, y, 0, x, y, particle.size * 7); glow.addColorStop(0, `rgba(255,235,158,${particle.alpha * pulse})`); glow.addColorStop(1, 'rgba(255,183,57,0)'); context.fillStyle = glow; context.beginPath(); context.arc(x, y, particle.size * 7, 0, Math.PI * 2); context.fill(); context.fillStyle = `rgba(255,232,157,${particle.alpha * pulse})`; context.beginPath(); context.arc(x, y, particle.size, 0, Math.PI * 2); context.fill() }); frame = requestAnimationFrame(draw) }
-    resize(); window.addEventListener('resize', resize); frame = requestAnimationFrame(draw)
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('resize', resize) }
-  }, [])
-  return <canvas ref={canvasRef} className="firefly-layer" aria-hidden="true" />
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => { const canvas = ref.current; const ctx = canvas?.getContext('2d'); if (!canvas || !ctx) return; const particles = Array.from({ length: 42 }, (_, i) => ({ x: Math.random(), y: Math.random(), speed: .00008 + Math.random() * .00014, phase: i * 1.8, size: 1 + Math.random() * 2 })); let frame = 0; const resize = () => { const ratio = Math.min(devicePixelRatio || 1, 2); canvas.width = innerWidth * ratio; canvas.height = innerHeight * ratio; canvas.style.width = `${innerWidth}px`; canvas.style.height = `${innerHeight}px`; ctx.setTransform(ratio, 0, 0, ratio, 0, 0) }; const draw = (time: number) => { ctx.clearRect(0, 0, innerWidth, innerHeight); particles.forEach((p) => { p.y -= p.speed * 16; if (p.y < -.04) p.y = 1.04; const x = p.x * innerWidth + Math.sin(time * .0005 + p.phase) * 12; const y = p.y * innerHeight; const pulse = .55 + Math.sin(time * .002 + p.phase) * .35; const glow = ctx.createRadialGradient(x, y, 0, x, y, p.size * 8); glow.addColorStop(0, `rgba(255,229,148,${pulse})`); glow.addColorStop(1, 'rgba(255,170,48,0)'); ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, p.size * 8, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = `rgba(255,235,171,${pulse})`; ctx.beginPath(); ctx.arc(x, y, p.size, 0, Math.PI * 2); ctx.fill() }); frame = requestAnimationFrame(draw) }; resize(); addEventListener('resize', resize); frame = requestAnimationFrame(draw); return () => { cancelAnimationFrame(frame); removeEventListener('resize', resize) } }, [])
+  return <canvas ref={ref} className="scroll-particles" aria-hidden="true" />
 }
 
-function calculateCoverPoints(width: number, height: number): ScreenPoint[] {
-  const scale = Math.max(width / IMAGE_WIDTH, height / IMAGE_HEIGHT)
-  const renderedWidth = IMAGE_WIDTH * scale; const renderedHeight = IMAGE_HEIGHT * scale
-  const cropX = (width - renderedWidth) / 2; const cropY = (height - renderedHeight) / 2
-  return hotspots.map(({ imagePoint }) => ({ x: cropX + imagePoint.x * scale, y: cropY + imagePoint.y * scale }))
+function FallbackList() {
+  const navigate = useNavigate()
+  return <div className="scroll-fallback"><p className="scroll-kicker">云上学宫 · 御剑而行</p><h1>个性化交互学习空间</h1><p>在窄屏或减少动态效果模式下，直接选择学习入口。</p><div className="fallback-stations">{stations.map((station) => <button key={station.key} onClick={() => navigate(station.route)}><strong>{station.name}</strong><span>{station.description}</span><em>进入 →</em></button>)}</div></div>
 }
 
 export function HomePage() {
-  const navigate = useNavigate()
-  const portalRef = useRef<HTMLDivElement>(null); const backgroundLayerRef = useRef<HTMLDivElement>(null); const cloudLayerRef = useRef<HTMLDivElement>(null); const hotspotLayerRef = useRef<HTMLDivElement>(null)
-  const target = useRef({ x: 0, y: 0 }); const current = useRef({ x: 0, y: 0 }); const animationFrame = useRef<number | undefined>(undefined); const navigationTimer = useRef<number | undefined>(undefined)
-  const [screenPoints, setScreenPoints] = useState<ScreenPoint[]>([]); const [hovered, setHovered] = useState<ModuleKey | null>(null); const [entering, setEntering] = useState<ModuleKey | null>(null); const [origin, setOrigin] = useState<ScreenPoint | null>(null)
+  const navigate = useNavigate(); const portalRef = useRef<HTMLDivElement>(null); const worldRef = useRef<HTMLDivElement>(null); const cloudRef = useRef<HTMLDivElement>(null); const targetProgress = useRef(0); const progressRef = useRef(0); const frameRef = useRef<number | undefined>(undefined); const timerRef = useRef<number | undefined>(undefined); const drag = useRef<{ x: number; pointerId: number } | null>(null)
+  const [viewport, setViewport] = useState<Viewport>({ width: 0, height: 0, scale: 1, worldWidth: IMAGE_WIDTH, maxOffset: IMAGE_WIDTH }); const [progress, setProgress] = useState(0); const [reduced, setReduced] = useState(false); const [hovered, setHovered] = useState<ModuleKey | null>(null); const [entering, setEntering] = useState<ModuleKey | null>(null); const [fogOrigin, setFogOrigin] = useState({ x: 0, y: 0 })
 
-  const recalculatePoints = () => { const portal = portalRef.current; if (portal) setScreenPoints(calculateCoverPoints(portal.clientWidth, portal.clientHeight)) }
-  useLayoutEffect(() => { recalculatePoints(); const portal = portalRef.current; if (!portal) return; const observer = new ResizeObserver(recalculatePoints); observer.observe(portal); return () => observer.disconnect() }, [])
-  useEffect(() => { const animate = () => { current.current.x += (target.current.x - current.current.x) * 0.055; current.current.y += (target.current.y - current.current.y) * 0.055; const translate = `translate3d(${current.current.x}px, ${current.current.y}px, 0)`; backgroundLayerRef.current?.style.setProperty('transform', translate); cloudLayerRef.current?.style.setProperty('transform', `translate3d(${current.current.x * -0.6}px, ${current.current.y * -0.45}px, 0)`); hotspotLayerRef.current?.style.setProperty('transform', translate); animationFrame.current = requestAnimationFrame(animate) }; animationFrame.current = requestAnimationFrame(animate); return () => { if (animationFrame.current) cancelAnimationFrame(animationFrame.current); if (navigationTimer.current) window.clearTimeout(navigationTimer.current) } }, [])
+  useLayoutEffect(() => { const portal = portalRef.current; if (!portal) return; const update = () => { const width = portal.clientWidth; const height = portal.clientHeight; const scale = height / IMAGE_HEIGHT; const worldWidth = IMAGE_WIDTH * scale; setViewport({ width, height, scale, worldWidth, maxOffset: Math.max(worldWidth - width, 0) }) }; update(); const observer = new ResizeObserver(update); observer.observe(portal); return () => observer.disconnect() }, [])
+  useEffect(() => { const query = matchMedia('(prefers-reduced-motion: reduce)'); const update = () => setReduced(query.matches || innerWidth < 768); update(); addEventListener('resize', update); query.addEventListener('change', update); return () => { removeEventListener('resize', update); query.removeEventListener('change', update) } }, [])
+  useEffect(() => { const tick = () => { const next = progressRef.current + (targetProgress.current - progressRef.current) * .075; progressRef.current = Math.abs(next - targetProgress.current) < .0004 ? targetProgress.current : next; setProgress(progressRef.current); frameRef.current = requestAnimationFrame(tick) }; frameRef.current = requestAnimationFrame(tick); return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current) } }, [])
+  useEffect(() => { const portal = portalRef.current; if (!portal) return; const wheel = (event: WheelEvent) => { event.preventDefault(); targetProgress.current = Math.max(0, Math.min(1, targetProgress.current + event.deltaY / Math.max(viewport.height * 5, 1))) }; const keydown = (event: KeyboardEvent) => { if (event.key === 'ArrowRight' || event.key === 'ArrowDown') { event.preventDefault(); targetProgress.current = Math.min(1, targetProgress.current + .08) } if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') { event.preventDefault(); targetProgress.current = Math.max(0, targetProgress.current - .08) } }; portal.addEventListener('wheel', wheel, { passive: false }); addEventListener('keydown', keydown); document.body.style.overflow = 'hidden'; return () => { portal.removeEventListener('wheel', wheel); removeEventListener('keydown', keydown); document.body.style.overflow = '' } }, [viewport.height])
 
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => { target.current = { x: (event.clientX / window.innerWidth - 0.5) * -20, y: (event.clientY / window.innerHeight - 0.5) * -14 } }
-  const enterModule = (hotspot: Hotspot, point: ScreenPoint) => { if (navigationTimer.current) window.clearTimeout(navigationTimer.current); setOrigin(point); setEntering(hotspot.key); navigationTimer.current = window.setTimeout(() => navigate(hotspot.route), 1200) }
-
-  const imageStyle = origin ? { transformOrigin: `${origin.x}px ${origin.y}px` } : undefined
-  return <div ref={portalRef} className={`home-portal ${entering ? 'is-entering' : ''}`} onPointerMove={handlePointerMove} onPointerLeave={() => { target.current = { x: 0, y: 0 } }}>
-    <div ref={backgroundLayerRef} className="panorama-layer"><img className={`panorama-image ${entering ? 'is-zooming' : ''}`} style={imageStyle} src="/bg-xiuxian.jpg" alt="云海悬浮仙山群与金顶宫殿" onLoad={recalculatePoints} /></div>
-    <div ref={cloudLayerRef} className="cloud-layer"><div className="cloud-drift cloud-one" /><div className="cloud-drift cloud-two" /><div className="cloud-drift cloud-three" /><div className="cloud-drift cloud-four" /></div>
-    <FireflyCanvas /><div className="home-vignette" aria-hidden="true" />
-    <div className="home-title"><p className="home-kicker">云上学宫 · 月夜天宫</p><h1>个性化交互学习空间</h1><p className="home-title-subtitle">一念入云海，万卷映星河</p></div>
-    <div ref={hotspotLayerRef} className="hotspot-layer">{screenPoints.length === hotspots.length && hotspots.map((hotspot, index) => { const point = screenPoints[index]; return <button key={hotspot.key} type="button" className={`hotspot hotspot-${hotspot.key} ${hovered === hotspot.key ? 'is-hovered' : ''} ${entering && entering !== hotspot.key ? 'is-dimmed' : ''}`} style={{ left: `${point.x}px`, top: `${point.y}px`, '--hotspot-tone': hotspot.tone } as CSSProperties} onMouseEnter={() => setHovered(hotspot.key)} onMouseLeave={() => setHovered(null)} onFocus={() => setHovered(hotspot.key)} onBlur={() => setHovered(null)} onClick={() => enterModule(hotspot, point)} aria-label={`进入${hotspot.name}`}><span className="hotspot-orb"><span className="hotspot-pulse" /></span><span className="hotspot-name">{hotspot.name}</span><span className="hotspot-card"><strong>{hotspot.name}</strong><small>{hotspot.description}</small><em>进入 →</em></span></button> })}</div>
-    {entering && origin && <div className="travel-fog" style={{ '--fog-x': `${origin.x}px`, '--fog-y': `${origin.y}px` } as CSSProperties} aria-hidden="true" />}
-    <div className="home-hint">移动鼠标环视仙境 · 悬停查看 · 点击进入</div>
+  const offset = -progress * viewport.maxOffset
+  const seekTo = (station: Station) => { const centerProgress = ((station.imagePoint.x * viewport.scale) - viewport.width / 2) / Math.max(viewport.maxOffset, 1); targetProgress.current = Math.max(0, Math.min(1, centerProgress)) }
+  const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => { drag.current = { x: event.clientX, pointerId: event.pointerId }; event.currentTarget.setPointerCapture(event.pointerId) }
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => { if (!drag.current || drag.current.pointerId !== event.pointerId) return; targetProgress.current = Math.max(0, Math.min(1, targetProgress.current - (event.clientX - drag.current.x) / Math.max(viewport.maxOffset, 1))); drag.current.x = event.clientX }
+  const handlePointerUp = () => { drag.current = null }
+  const enterStation = (station: Station) => { if (timerRef.current) window.clearTimeout(timerRef.current); const x = station.imagePoint.x * viewport.scale + offset; const y = station.imagePoint.y * viewport.scale; setFogOrigin({ x, y }); setEntering(station.key); timerRef.current = window.setTimeout(() => navigate(station.route), 1200) }
+  const worldStyle = { width: `${viewport.worldWidth}px`, transform: `translate3d(${offset}px, 0, 0)`, transformOrigin: entering ? `${hotspotOriginX(entering, viewport)}px ${hotspotOriginY(entering, viewport)}px` : 'center center' }
+  if (reduced) return <FallbackList />
+  return <div ref={portalRef} className={`scroll-portal ${entering ? 'is-entering' : ''}`} onPointerDown={handlePointerDown} onPointerMove={handlePointerMove} onPointerUp={handlePointerUp} onPointerCancel={handlePointerUp}>
+    <div ref={worldRef} className={`scroll-world ${entering ? 'is-zooming' : ''}`} style={worldStyle}><img className="scroll-image" src="/bg-scroll.jpg" alt="黄昏仙宫横向长卷" />{stations.map((station) => { const distance = Math.abs(station.imagePoint.x * viewport.scale + offset - viewport.width / 2) / Math.max(viewport.width * .7, 1); const focus = Math.max(0, 1 - distance); return <button key={station.key} type="button" className={`scroll-station ${hovered === station.key ? 'is-hovered' : ''} ${entering && entering !== station.key ? 'is-dimmed' : ''}`} style={{ left: `${station.imagePoint.x * viewport.scale}px`, top: `${station.imagePoint.y * viewport.scale}px`, opacity: .45 + focus * .55, transform: `translate(-50%, -50%) scale(${1 + focus * .15})`, '--station-tone': station.tone } as CSSProperties} onPointerDown={(event) => event.stopPropagation()} onMouseEnter={() => setHovered(station.key)} onMouseLeave={() => setHovered(null)} onFocus={() => setHovered(station.key)} onBlur={() => setHovered(null)} onClick={() => enterStation(station)}><span className="station-float"><span className="station-plaque"><span className="station-dot" /><span className="station-name">{station.name}</span></span><span className="station-card"><strong>{station.name}</strong><small>{station.description}</small><em>进入 →</em></span></span></button> })}</div>
+    <div ref={cloudRef} className="flight-clouds" aria-hidden="true"><div className="flight-cloud cloud-left" /><div className="flight-cloud cloud-middle" /><div className="flight-cloud cloud-right" /></div><FireflyCanvas /><div className="scroll-vignette" aria-hidden="true" />
+    <div className={`scroll-intro ${progress > .06 ? 'is-gone' : ''}`}><p>云上学宫 · 御剑而行</p><h1>个性化交互学习空间</h1></div><div className="scroll-hint">滚动鼠标 · 御剑飞行</div>
+    {progress > .97 && <div className="scroll-end"><p>旅程尽头，亦是修行开始</p><button onClick={() => { targetProgress.current = 0 }}>返回起点</button></div>}
+    <div className="flight-route"><div className="route-track"><span className="route-fill" style={{ width: `${progress * 100}%` }} />{stations.map((station) => <button key={station.key} className={progress >= station.imagePoint.x / IMAGE_WIDTH ? 'is-lit' : ''} style={{ left: `${station.imagePoint.x / IMAGE_WIDTH * 100}%` }} onClick={() => seekTo(station)} aria-label={`前往${station.name}`} />)}</div></div>
+    {entering && <div className="travel-fog" style={{ '--fog-x': `${fogOrigin.x}px`, '--fog-y': `${fogOrigin.y}px` } as CSSProperties} aria-hidden="true" />}
   </div>
 }
+
+function hotspotOriginX(key: ModuleKey, viewport: Viewport) { const station = stations.find((item) => item.key === key); return (station?.imagePoint.x ?? 0) * viewport.scale }
+function hotspotOriginY(key: ModuleKey, viewport: Viewport) { const station = stations.find((item) => item.key === key); return (station?.imagePoint.y ?? 0) * viewport.scale }
